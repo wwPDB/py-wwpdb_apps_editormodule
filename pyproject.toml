@@ -1,0 +1,57 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "wwpdb.apps.editormodule"
+dynamic = ["version"]
+description = "wwPDB mmCIF form editor module"
+readme = "README.md"
+license = "Apache-2.0"
+authors = [
+    { name = "Ezra Peisach", email = "ezra.peisach@rcsb.org" },
+]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: Apache Software License",
+    "Natural Language :: English",
+    "Programming Language :: Python",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.8",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",    
+]
+dependencies = [
+    "mmcif",
+    "mmcif.utils",
+    "wwpdb.io",
+    "wwpdb.utils.config >= 0.24",
+    "wwpdb.utils.db[status]",
+    "wwpdb.utils.dp >= 0.45",
+    "wwpdb.utils.session",
+    "wwpdb.utils.wf",
+]
+
+requires-python = ">=3.8"
+
+[project.urls]
+Homepage = "https://github.com/rcsb/py-wwpdb_apps_editormodule"
+
+[tool.hatch.version]
+path = "wwpdb/apps/editormodule/__init__.py"
+
+
+[tool.hatch.build.targets.sdist]
+include = [
+    "/wwpdb",
+    "/wwpdb/apps/editormodule/config/*.cif",  # might not be needed
+    "/wwpdb/apps/editormodule/templates/*html"
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["wwpdb"]
+
+include = ["/wwpdb/apps/editormodule/config/*.cif",  # might not be needed
+	"/wwpdb/apps/editormodule/templates/*html"
+]
