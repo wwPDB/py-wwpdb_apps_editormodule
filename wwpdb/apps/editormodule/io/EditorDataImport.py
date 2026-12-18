@@ -12,24 +12,24 @@
 Class to encapsulate data import for files requested by General Annotation Editor from the workflow directory hierarchy.
 
 """
+
 __docformat__ = "restructuredtext en"
 __author__ = "John Westbrook"
 __email__ = "jwest@rcsb.rutgers.edu"
 __license__ = "Creative Commons Attribution 3.0 Unported"
 __version__ = "V0.01"
 
-import sys
+import logging
 import os
 import os.path
-import logging
-
+import sys
 
 from wwpdb.io.locator.DataReference import DataFileReference
 
 logger = logging.getLogger(__name__)
 
 
-class EditorDataImport(object):
+class EditorDataImport:
     """Controlling class for data import operations
 
     Supported file sources:
@@ -103,7 +103,12 @@ class EditorDataImport(object):
             dfRef.setWorkflowInstanceId(self.__instance)
             dfRef.setStorageType("wf-instance")
         else:
-            logger.info("+EditorDataImport.__getWfFilePath() Bad file source for %s id %s wf id %s", contentType, self.__identifier, self.__instance)
+            logger.info(
+                "+EditorDataImport.__getWfFilePath() Bad file source for %s id %s wf id %s",
+                contentType,
+                self.__identifier,
+                self.__instance,
+            )
         #
         dfRef.setContentTypeAndFormat(contentType, fmt)
         dfRef.setVersionId(version)
@@ -116,7 +121,12 @@ class EditorDataImport(object):
                 logger.info("+EditorDataImport.__getWfFilePath() file directory path: %s", dP)
                 logger.info("+EditorDataImport.__getWfFilePath() file           path: %s", fP)
         else:
-            logger.info("+EditorDataImport.__getWfFilePath() bad reference for %s id %s wf id %s", contentType, self.__identifier, self.__instance)
+            logger.info(
+                "+EditorDataImport.__getWfFilePath() bad reference for %s id %s wf id %s",
+                contentType,
+                self.__identifier,
+                self.__instance,
+            )
 
         #
         return fP

@@ -12,6 +12,7 @@
 WebRequest provides containers and accessors for managing request parameter information.
 
 """
+
 __docformat__ = "restructuredtext en"
 __author__ = "John Westbrook"
 __email__ = "jwest@rcsb.rutgers.edu"
@@ -19,14 +20,14 @@ __license__ = "Creative Commons Attribution 3.0 Unported"
 __version__ = "V0.07"
 
 
-import sys
-from json import loads, dumps
 import os
+import sys
+from json import dumps, loads
 
 from wwpdb.utils.session.SessionManager import SessionManager
 
 
-class WebRequest(object):
+class WebRequest:
     """Base container and accessors for input and output parameters and control information."""
 
     def __init__(self, paramDict=None, verbose=False):  # pylint: disable=unused-argument
@@ -206,7 +207,7 @@ class EditorInputRequest(WebRequest):
         return int(self.getValue(myKey).encode("utf-8"))
 
 
-class ResponseContent(object):
+class ResponseContent:
     def __init__(self, reqObj=None, verbose=False, log=sys.stderr):  # pylint: disable=unused-argument
         """
         Manage content items to be transfered as part of the

@@ -125,39 +125,39 @@ Serves needs for displaying on front-end and
 persisting in backend for Pdbx/WFM data storage
 
 """
+
 __docformat__ = "restructuredtext en"
 __author__ = "Raul Sala"
 __email__ = "rsala@rcsb.rutgers.edu"
 __license__ = "Creative Commons Attribution 3.0 Unported"
 __version__ = "V0.01"
 
-import sys
-import time
+import logging
 import os
 import os.path
-import shutil
 import re
+import shutil
+import sys
+import time
 
-from mmcif_utils.persist.PdbxPersist import PdbxPersist
+from mmcif.api.DataCategory import DataCategory
 from mmcif.io.IoAdapterCore import IoAdapterCore
-
-from wwpdb.utils.config.ConfigInfo import ConfigInfo
 from mmcif_utils.persist.PdbxDictionaryInfo import PdbxDictionaryInfo, PdbxDictionaryInfoStore, PdbxDictionaryViewInfo
-from wwpdb.apps.editormodule.io.EditorDataImport import EditorDataImport
-from wwpdb.apps.editormodule.io.PdbxMasterViewDictionary import PdbxMasterViewDictionary
-from wwpdb.apps.editormodule.config.EditorConfig import EditorConfig
-from wwpdb.apps.editormodule.config.AccessConfigCifFiles import get_display_view_info_master_cif, get_display_view_info_cif
+from mmcif_utils.persist.PdbxPersist import PdbxPersist
+from wwpdb.utils.config.ConfigInfo import ConfigInfo
+from wwpdb.utils.config.ConfigInfoApp import ConfigInfoAppCommon
 from wwpdb.utils.db.DBLoadUtil import DBLoadUtil
 from wwpdb.utils.dp.DepositorSyncUtil import DepositorSyncUtil
-from mmcif.api.DataCategory import DataCategory
-from wwpdb.utils.config.ConfigInfoApp import ConfigInfoAppCommon
 
-import logging
+from wwpdb.apps.editormodule.config.AccessConfigCifFiles import get_display_view_info_cif, get_display_view_info_master_cif
+from wwpdb.apps.editormodule.config.EditorConfig import EditorConfig
+from wwpdb.apps.editormodule.io.EditorDataImport import EditorDataImport
+from wwpdb.apps.editormodule.io.PdbxMasterViewDictionary import PdbxMasterViewDictionary
 
 logger = logging.getLogger(__name__)
 
 
-class PdbxDataIo(object):
+class PdbxDataIo:
     def __init__(self, reqObj, verbose=False, log=sys.stderr):
         self.__reqObj = reqObj
         self.__lfh = log
@@ -454,7 +454,6 @@ class PdbxDataIo(object):
                     logger.info("ctgryColList obtained as: %r", ctgryColList)
                 #
                 for idx, name in enumerate(ctgryColList):
-
                     if name == "requested_accession_types":
                         if self.__verbose and self.__debug:
                             logger.info("found 'requested_accession_types' field at index: %s with value: %s", idx, (fullRsltSet[0])[idx])
@@ -496,8 +495,7 @@ class PdbxDataIo(object):
         return db2
 
     def getEntryTitle(self, p_pdbxPersist):
-        if self.__entrydatabasedict and "EMDB" in self.__entrydatabasedict \
-           and "PDB" not in self.__entrydatabasedict:
+        if self.__entrydatabasedict and "EMDB" in self.__entrydatabasedict and "PDB" not in self.__entrydatabasedict:
             # Map only
             return self.getEntryTitleEmdb(p_pdbxPersist)
 
@@ -524,7 +522,6 @@ class PdbxDataIo(object):
                     logger.info("ctgryColList obtained as: %r", ctgryColList)
                 #
                 for idx, name in enumerate(ctgryColList):
-
                     if name == "title":
                         if self.__verbose and self.__debug:
                             logger.info("found 'title' field at index: %s with value: %s", idx, (fullRsltSet[0])[idx])
@@ -561,7 +558,6 @@ class PdbxDataIo(object):
                     logger.info("ctgryColList obtained as: %r", ctgryColList)
                 #
                 for idx, name in enumerate(ctgryColList):
-
                     if name == "title":
                         if self.__verbose and self.__debug:
                             logger.info("found 'title' field at index: %s with value: %s", idx, (fullRsltSet[0])[idx])
@@ -631,7 +627,6 @@ class PdbxDataIo(object):
         try:
             if self.__dbFilePath is not None and os.access(self.__dbFilePath, os.R_OK):
                 if self.__sessionSnapShotsPath is not None and os.access(self.__sessionSnapShotsPath, os.R_OK):
-
                     shutil.copyfile(self.__dbFilePath, snapShotFilePath)
 
                     if os.access(snapShotFilePath, os.R_OK):
@@ -829,7 +824,6 @@ class PdbxDataIo(object):
             if menuType == "dropdown":
                 # in case of "dropdown" menu types, we use descriptors list as list of labels for the dropdown choices
                 for idx, dropDwnLbl in enumerate(descriptors):
-
                     if idx > 0 and (dropDwnLbl == descriptors[idx - 1]):
                         continue
 
@@ -967,7 +961,6 @@ class PdbxDataIo(object):
         skltnCtgryList = self.__getCurrentSkeletonCategories()
         #
         for curCtgryNm, ctgryDisplLbl, topLevelMenuChoice in categoryList:
-
             # proceed only if haven't handled the category and category is not one of the artificial skeleton constructs
             if curCtgryNm not in categoryHndldList and curCtgryNm not in skltnCtgryList:
                 categoryHndldList.append(curCtgryNm)
@@ -1021,7 +1014,6 @@ class PdbxDataIo(object):
                                             )
 
                                 except:  # noqa: E722 pylint: disable=bare-except
-
                                     logger.info(
                                         "---- DEBUG ---- EXCEPTION: Current rowIdx is '%s', colIdx is '%s', and length of record is '%s' for category '%s'",
                                         rowIdx,
@@ -1058,12 +1050,10 @@ class PdbxDataIo(object):
         logger.info("-- topLevelMenuList obtained as %r", topLevelMenuList)
         #
         for topLevelMenuChoice in topLevelMenuList:
-
             descriptors = dictViewInfo.getCategoryGroupListInMenu(viewId=currViewId, menuName=topLevelMenuChoice)
             # descriptors is a list of display-friendly labels for user selections
 
             for idx, memberLbl in enumerate(descriptors):
-
                 if idx > 0 and memberLbl == descriptors[idx - 1]:
                     continue
 
@@ -1379,7 +1369,6 @@ class PdbxDataIo(object):
         categoryList = self.__getCategoryListForCurrentContext()
         #
         for curCtgryNm, ctgryDisplLbl, topLevelMenuChoice in categoryList:
-
             # proceed only if haven't handled the category
             if curCtgryNm not in categoryHndldList:
                 categoryHndldList.append(curCtgryNm)
@@ -1681,8 +1670,7 @@ class PdbxDataIo(object):
                         listedtasks.append(taskName)
                     except ValueError:
                         if self.__verbose and self.__debug:
-                            logger.info(
-                                "-- ValueError found when extracting tasks %s", idx)
+                            logger.info("-- ValueError found when extracting tasks %s", idx)
                             continue
 
             #
@@ -2168,7 +2156,6 @@ class PdbxDataIo(object):
                 cloneDict["referenceRow"] = rowList[p_rowIdx]
 
             for n in range(p_iNumRows):
-
                 newOrdinalId = str(p_rowIdx + (n + 2))
 
                 newRow = self.__genRowOfDefaultValues(p_ctgryNm, ctgryMetaDict, attributeList, "insertRow", ctgryObj, p_ordinalId=newOrdinalId, p_cloneDict=cloneDict)
@@ -2271,7 +2258,6 @@ class PdbxDataIo(object):
 
         try:
             if os.access(rewindToSnapShotFilePath, os.F_OK):
-
                 myPersist = PdbxPersist(self.__verbose, self.__lfh)
                 #
                 if self.__verbose:
@@ -2381,7 +2367,7 @@ class PdbxDataIo(object):
         dataTblCnfgDict["PRIMARY_KEYS"] = []
         dataTblCnfgDict["MANDATORY_COLUMNS"] = []
         dataTblCnfgDict["MANDATORY_COLUMNS_ALT"] = []
-        dataTblCnfgDict["COLUMN_DISPLAY_ORDER"] = [x for x in range(0, len(p_ctgryColList))] if p_ctgryColList else []
+        dataTblCnfgDict["COLUMN_DISPLAY_ORDER"] = [x for x in range(len(p_ctgryColList))] if p_ctgryColList else []
         dataTblCnfgDict["COLUMN_TYPES"] = {}
         dataTblCnfgDict["COLUMN_TYPES_ALT"] = {}
         dataTblCnfgDict["COLUMN_ENUMS"] = {}
@@ -2419,7 +2405,6 @@ class PdbxDataIo(object):
             #
             desiredIdx = None
             for idx, name in enumerate(ctgryColList):
-
                 if name == p_attributeNm:
                     if self.__verbose and self.__debug:
                         logger.debug("-- '%s' field corresponds to index: [%s]", p_attributeNm, idx)
@@ -2599,7 +2584,6 @@ class PdbxDataIo(object):
         logger.debug("Categories present %s", storectgries)
         #
         for cifCtgryNm in purgeCategoryList:
-
             if storectgries is not None and cifCtgryNm not in storectgries:
                 logger.debug("Skip purge of %s as not present", cifCtgryNm)
                 continue
@@ -2660,9 +2644,7 @@ class PdbxDataIo(object):
                             # i.e. specialTreatment means that these were autoincremented as is default behavior for ordinal ID items
                         #
                         if value != "?" and value != "." and not bSpecialTreatmentAttribute:
-                            if defaultVal == "none":
-                                bRemoveRow = False
-                            elif value != defaultVal:
+                            if defaultVal == "none" or value != defaultVal:
                                 bRemoveRow = False
                     #
                     if bRemoveRow:
@@ -2704,9 +2686,7 @@ class PdbxDataIo(object):
         #
         if p_ctgryName == "audit_author":
             targetAttributeNm = "pdbx_ordinal"
-        elif p_ctgryName == "citation_author":
-            targetAttributeNm = "ordinal"
-        elif p_ctgryName == "em_author_list":
+        elif p_ctgryName == "citation_author" or p_ctgryName == "em_author_list":
             targetAttributeNm = "ordinal"
         else:
             targetAttributeNm = "None"  # Will cause an error
@@ -2807,7 +2787,6 @@ class PdbxDataIo(object):
                                 idxTargetId = idx
 
                     if idxTargetTitle >= 0:
-
                         for rowNmbr, record in enumerate(targetRowList):
                             if idxTargetId >= 0:
                                 if record[idxTargetId] == "primary":
@@ -3114,7 +3093,7 @@ class PdbxDataIo(object):
         bList = p_bndryDict.get(p_attributeNm, None)
         if bList:
             try:
-                for (lB, uB) in bList:
+                for lB, uB in bList:
                     if len(failSummaryMsg) > 0:
                         separator = " "
                     if ((len(lB) > 1) and "." in lB) or ((len(uB) > 1) and "." in uB):

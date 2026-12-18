@@ -64,6 +64,7 @@ This software is provided under a Creative Commons Attribution 3.0 Unported
 License described at http://creativecommons.org/licenses/by/3.0/.
 
 """
+
 __docformat__ = "restructuredtext en"
 __author__ = "John Westbrook"
 __email__ = "jwest@rcsb.rutgers.edu"
@@ -87,13 +88,13 @@ from wwpdb.io.graphics.GraphicsContext3D import GraphicsContext3D
 from wwpdb.io.locator.DataReference import DataFileReference
 from wwpdb.utils.config.ConfigInfoApp import ConfigInfoAppCommon
 
+from wwpdb.apps.editormodule.config.AccessTemplateFiles import get_template_file_path
+
 #
 # from wwpdb.utils.wf.dbapi.WfTracking import WfTracking
-
 from wwpdb.apps.editormodule.depict.EditorDepict import EditorDepict
 from wwpdb.apps.editormodule.io.PdbxDataIo import PdbxDataIo
 from wwpdb.apps.editormodule.webapp.WebRequest import EditorInputRequest, ResponseContent
-from wwpdb.apps.editormodule.config.AccessTemplateFiles import get_template_file_path
 
 # from json import loads, dumps
 # from time import localtime, strftime
@@ -101,7 +102,7 @@ from wwpdb.apps.editormodule.config.AccessTemplateFiles import get_template_file
 logger = logging.getLogger(__name__)
 
 
-class EditorWebApp(object):
+class EditorWebApp:
     """Handle request and response object processing for the general annotation editor tool application."""
 
     def __init__(self, parameterDict=None, verbose=False, log=sys.stderr, siteId="WWPDB_DEV"):
@@ -193,7 +194,7 @@ class EditorWebApp(object):
         return retL
 
 
-class EditorWebAppWorker(object):
+class EditorWebAppWorker:
     def __init__(self, reqObj=None, verbose=False, log=sys.stderr):
         """
         Worker methods for the general annotation editor application
@@ -247,7 +248,7 @@ class EditorWebAppWorker(object):
             "/service/editor/wf/exit_not_finished": "_exit_notFinished",
             "/service/editor/wf/exit_finished": "_exit_finished",
             ###################################################################################################
-            "/service/feedback": "_captureFeedback"
+            "/service/feedback": "_captureFeedback",
             # this is for capturing tester feedback for common d&a tool
         }
 
@@ -992,7 +993,7 @@ Content-Disposition: attachment; filename=\"%s\"
         # ############# in below block we are accommodating any requests for column-specific search filtering ###################################
         numColumns = len(ctgryColList)
         colSearchDict = {}
-        for n in range(0, numColumns):
+        for n in range(numColumns):
             qryStrParam = "sSearch_" + str(n)
             qryBoolParam = "bSearchable_" + str(n)
 

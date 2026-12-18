@@ -4,8 +4,9 @@
 
 import argparse
 
-from wwpdb.apps.editormodule.io.PdbxMasterViewDictionary import PdbxMasterViewDictionary
 from mmcif.io.PdbxWriter import PdbxWriter
+
+from wwpdb.apps.editormodule.io.PdbxMasterViewDictionary import PdbxMasterViewDictionary
 
 
 def main():

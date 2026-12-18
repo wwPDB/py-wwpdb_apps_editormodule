@@ -81,6 +81,7 @@
 Base class for HTML depictions containing common HTML constructs.
 
 """
+
 __docformat__ = "restructuredtext en"
 __author__ = "Raul Sala"
 __email__ = "rsala@rcsb.rutgers.edu"
@@ -96,17 +97,19 @@ try:
 except ImportError:
     from urllib import unquote as u_unquote
 
-from json import loads
-from mmcif_utils.persist.PdbxPersist import PdbxPersist  # temporary for testing
-from wwpdb.apps.editormodule.io.PdbxDataIo import PdbxDataIo
-from wwpdb.apps.editormodule.config.EditorConfig import EditorConfig
-from wwpdb.io.graphics.GraphicsContext3D import GraphicsContext3D
 import logging
+from json import loads
+
+from mmcif_utils.persist.PdbxPersist import PdbxPersist  # temporary for testing
+from wwpdb.io.graphics.GraphicsContext3D import GraphicsContext3D
+
+from wwpdb.apps.editormodule.config.EditorConfig import EditorConfig
+from wwpdb.apps.editormodule.io.PdbxDataIo import PdbxDataIo
 
 logger = logging.getLogger(__name__)
 
 
-class EditorDepict(object):
+class EditorDepict:
     """Base class for HTML depictions contain definitions of common constructs."""
 
     def __init__(self, verbose=False, log=sys.stderr):
@@ -128,7 +131,12 @@ class EditorDepict(object):
         #
         #
         self.__navTabGroups = []
-        self.__navTabGroup_Other = {"id": "other", "dsply_lbl": "Other Categories", "dsply_typ": "dropdown", "dropdown_display_labels": []}
+        self.__navTabGroup_Other = {
+            "id": "other",
+            "dsply_lbl": "Other Categories",
+            "dsply_typ": "dropdown",
+            "dropdown_display_labels": [],
+        }
 
     def doRenderDevProto(self, p_reqObj, p_bIsWorkflow, p_dataBlockName):
         """DEV - PROTOTYPING PURPOSE:
@@ -344,7 +352,7 @@ class EditorDepict(object):
         #
         if self.__verbose:
             logger.info("-- dictionary of attributes for record transmitted from UI follows")
-            for (key, value) in rcrdKeyValueDict.items():
+            for key, value in rcrdKeyValueDict.items():
                 logger.info("-- dict[%s] : %s", key, value)
         #
 
@@ -822,7 +830,7 @@ class EditorDepict(object):
 
                 else:  # Not other - nested pulldown - need cardinality for items
                     labels = navTabGrp["dropdown_display_labels"]
-                    for (_nm, ldict) in labels:
+                    for _nm, ldict in labels:
                         # ldict looks like {'struct_conn': ('struct_conn', 'multi'), 'Cis-peptide': ('struct_mon_prot_cis', 'multi'), 'pcm': ('pdbx_modification_feature', 'unit')}
                         for _vname, tupl in ldict.items():
                             ctgryName = tupl[0]
@@ -889,7 +897,6 @@ class EditorDepict(object):
                 crdnltyLst = []
 
                 if navTabGrp["id"] != "other":
-
                     for key, tupl in navTabGrp["no_dropdown_dict"].items():
                         hdrDict["ctgry_disply_lbls"] = key
                         hdrDict["ctgries"] = tupl[0]
@@ -898,14 +905,13 @@ class EditorDepict(object):
                         ctgryNmLst = hdrDict["ctgries"].split("+")
                         crdnltyLst = crdnltyStr.split("+")
 
-                        for (ctgryName, crdnlty) in zip(ctgryNmLst, crdnltyLst):
+                        for ctgryName, crdnlty in zip(ctgryNmLst, crdnltyLst):
                             if ctgryName not in crdnltyDict:
                                 crdnltyDict[ctgryName] = crdnlty
 
                             stndrdCtgrySet.add(ctgryName)
 
                 else:  # 2014-01-07, RPS: verify-->we'll never get here b/c "other" currently hardcoded to "dropdown" type, so can remove
-
                     # have to determine which categories are in datafile but not in established set of navigation groups
                     # so that we can create an "Other" navigation group for these
                     allCtgriesInDatafile = set(self.__getAllCategoriesInDataFile(p_fileSource, p_dataFile, p_bIsWorkflow))
@@ -998,7 +1004,16 @@ class EditorDepict(object):
         else:
             return ""
 
-    def __generateDropDownMarkup(self, p_ctgries, p_ctgryCrdnlties, p_ctgryDisplNm, p_grpId, p_inputMrkpTmplt, p_index=None, p_ctgryDisplyLbls=None):
+    def __generateDropDownMarkup(
+        self,
+        p_ctgries,
+        p_ctgryCrdnlties,
+        p_ctgryDisplNm,
+        p_grpId,
+        p_inputMrkpTmplt,
+        p_index=None,
+        p_ctgryDisplyLbls=None,
+    ):
         inputMrkp = ""
         hlprDict = {}
 

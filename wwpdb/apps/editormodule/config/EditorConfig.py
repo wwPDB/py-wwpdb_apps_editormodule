@@ -23,6 +23,7 @@
 """
 Contains settings pertinent to configuring the behaviour of the CIF Editor
 """
+
 __docformat__ = "restructuredtext en"
 __author__ = "Raul Sala"
 __email__ = "rsala@rcsb.rutgers.edu"
@@ -30,8 +31,7 @@ __license__ = "Creative Commons Attribution 3.0 Unported"
 __version__ = "V0.01"
 
 
-class EditorConfig(object):
-
+class EditorConfig:
     # list of category.items for which ordinal value should be incremented/decremented automatically when adding/inserting or deleting a row
     autoIncrDecrList = [
         "audit_author.pdbx_ordinal",
@@ -157,7 +157,13 @@ class EditorConfig(object):
     bAccommodatingUnicode = False  # are we handling incoming non-ascii unicode inputs by converting to XML char references when persisting to CIF file
 
     # list of category.items for which we will convert unicode characters to ascii safe counterparts
-    itemsAllowingUnicodeAccommodation = ["audit_author.name", "em_author_list.author", "citation.title", "citation_author.name", "struct.title"]
+    itemsAllowingUnicodeAccommodation = [
+        "audit_author.name",
+        "em_author_list.author",
+        "citation.title",
+        "citation_author.name",
+        "struct.title",
+    ]
 
     # list of categories which will be treated as READ ONLY in the UI
     arrReadOnlyCtgries = [
