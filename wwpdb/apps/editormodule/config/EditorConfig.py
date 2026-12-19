@@ -30,10 +30,12 @@ __email__ = "rsala@rcsb.rutgers.edu"
 __license__ = "Creative Commons Attribution 3.0 Unported"
 __version__ = "V0.01"
 
+from typing import ClassVar, Dict, Final, List
+
 
 class EditorConfig:
     # list of category.items for which ordinal value should be incremented/decremented automatically when adding/inserting or deleting a row
-    autoIncrDecrList = [
+    autoIncrDecrList: Final[List[str]] = [
         "audit_author.pdbx_ordinal",
         "citation_author.ordinal",
         "em_author_list.ordinal",
@@ -49,12 +51,12 @@ class EditorConfig:
     ]
 
     # generating dictionary version of above autoIncrDecrList list where key is category name and value is item name
-    autoIncrDecrDict = {}
+    autoIncrDecrDict: ClassVar[Dict[str, str]] = {}
     for cifitem in autoIncrDecrList:
         autoIncrDecrDict[cifitem.split(".")[0]] = cifitem.split(".")[1]
 
     # list of category.items for which auto increment/decrement behavior is NOT wanted
-    autoIncrExclList = [
+    autoIncrExclList: Final[List[str]] = [
         "atom_sites.entry_id",
         "chem_comp.id",
         "citation.id",
@@ -82,7 +84,7 @@ class EditorConfig:
     ]
 
     # list of categories for which rows in which all items have non-meaningful/null values are purged on exit from the Editor session
-    purgeSkeletonRowList = [
+    purgeSkeletonRowList: Final[List[str]] = [
         "diffrn_measurement",
         "database_PDB_caveat",
         "diffrn_radiation_wavelength",
@@ -131,10 +133,10 @@ class EditorConfig:
     ]
 
     # list of categories for which we allow submitted values to take form of comma separated list
-    itemsInCsvListForm = ["diffrn_source.pdbx_wavelength_list"]
+    itemsInCsvListForm: Final[List[str]] = ["diffrn_source.pdbx_wavelength_list"]
 
     # dictionary defining which category.items serve as default sort column for given category when viewed in Editor
-    sortColDict = {
+    sortColDict: Final[Dict[str, str]] = {
         "audit_author": "pdbx_ordinal",
         "citation_author": "ordinal",
         "em_author_list": "ordinal",
@@ -146,7 +148,7 @@ class EditorConfig:
     }
 
     # list of category.items for which the user is allowed to supply a cif null (i.e. '?')
-    itemsAllowingCifNullOption = [
+    itemsAllowingCifNullOption: Final[List[str]] = [
         "pdbx_database_status.methods_development_category",
         "pdbx_nmr_exptl_sample_conditions.pressure_units",
         "refine.pdbx_method_to_determine_struct",
@@ -157,7 +159,7 @@ class EditorConfig:
     bAccommodatingUnicode = False  # are we handling incoming non-ascii unicode inputs by converting to XML char references when persisting to CIF file
 
     # list of category.items for which we will convert unicode characters to ascii safe counterparts
-    itemsAllowingUnicodeAccommodation = [
+    itemsAllowingUnicodeAccommodation: Final[List[str]] = [
         "audit_author.name",
         "em_author_list.author",
         "citation.title",
@@ -166,7 +168,7 @@ class EditorConfig:
     ]
 
     # list of categories which will be treated as READ ONLY in the UI
-    arrReadOnlyCtgries = [
+    arrReadOnlyCtgries: Final[List[str]] = [
         "pdbx_chem_comp_depositor_info",
         "pdbx_chem_comp_instance_depositor_info",
         "pdbx_chem_comp_upload_depositor_info",
@@ -183,7 +185,7 @@ class EditorConfig:
     ]
 
     # list of categories for which deletion of last remaining row will be allowed in the UI
-    arrAllowLastRowDeleteCtgries = [
+    arrAllowLastRowDeleteCtgries: Final[List[str]] = [
         "em_db_reference",
         "em_3d_fitting_list",
         "em_entity_assembly_molwt",
@@ -213,4 +215,4 @@ class EditorConfig:
     ]
 
     # list of items that use a regular expression - for which biocurator could override..
-    itemsAllowingOverrideRegex = ["audit_author.name", "citation_author.name"]
+    itemsAllowingOverrideRegex: Final[List[str]] = ["audit_author.name", "citation_author.name"]

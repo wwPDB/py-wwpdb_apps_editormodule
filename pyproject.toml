@@ -170,6 +170,8 @@ exclude = [
 ]
 
 # ------------------------ ruff disable per file
-#[tool.ruff.lint.per-file-ignores]
+[tool.ruff.lint.per-file-ignores]
+"wwpdb/apps/editormodule/io/PdbxMasterViewDictionaryExec.py" = ["T201"]
+"wwpdb/apps/editormodule/io/PdbxDataIo.py" = ["RUF015", "S105"]  # Perfer next(iter(...), variable nam pass_regex.. is not a password
 #"tests/*.py" = ["ARG005", "PT027", "DTZ001", "S101", "S108"]
 #"tests/FileActivityDbMockTests.py" = ["S608"]

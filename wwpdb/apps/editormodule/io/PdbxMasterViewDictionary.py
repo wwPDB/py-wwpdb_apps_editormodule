@@ -102,7 +102,7 @@ class PdbxMasterViewDictionary:
         """Returns the list of views available"""
 
         ret = []
-        for _key, value in self.__vMaster["EXPTL_VIEW"].items():
+        for value in self.__vMaster["EXPTL_VIEW"].values():
             ret.append(value["EXPTL"])
         return ret
 
@@ -110,7 +110,7 @@ class PdbxMasterViewDictionary:
         """Returns the list of method combinations available"""
 
         ret = []
-        for _key, value in self.__vMaster["VIEW_MAP"].items():
+        for value in self.__vMaster["VIEW_MAP"].values():
             ret.append(value["METHODS"])
         return ret
 
@@ -225,7 +225,6 @@ class PdbxMasterViewDictionary:
                                 rAttrId = rCat.getIndex(attr)
                                 cData += (row[rAttrId],)
                         dCat.append(cData)
-            else:
-                if self.__verbose:
-                    self.__lfh.write("+ViewMaster: datablock %s missing\n" % (blockName))
+            elif self.__verbose:
+                self.__lfh.write("+ViewMaster: datablock %s missing\n" % (blockName))
         return container

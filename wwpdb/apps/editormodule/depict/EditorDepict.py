@@ -274,21 +274,18 @@ class EditorDepict:
         myD["readonlycategories"] = self.__getReadOnlyCategories()
         myD["allowdeletelastrow"] = self.__getCategoriesAllowingDeleteLastRow()
         #
-        if p_bIsWorkflow:
+        if p_bIsWorkflow or (depId is not None and len(depId) > 1):
             myD["identifier"] = depId
         else:
-            if depId is not None and len(depId) > 1:
-                myD["identifier"] = depId
+            (_pth, fileName) = os.path.split(p_reqObj.getValue("filePath"))
+            (fN, _fileExt) = os.path.splitext(fileName)
+            if fN.upper().startswith("D_"):
+                depDataSetId = fN.upper()
+            elif fN.lower().startswith("rcsb"):
+                depDataSetId = fN.lower()
             else:
-                (_pth, fileName) = os.path.split(p_reqObj.getValue("filePath"))
-                (fN, _fileExt) = os.path.splitext(fileName)
-                if fN.upper().startswith("D_"):
-                    depDataSetId = fN.upper()
-                elif fN.lower().startswith("rcsb"):
-                    depDataSetId = fN.lower()
-                else:
-                    depDataSetId = "TMP_ID"
-                myD["identifier"] = depDataSetId
+                depDataSetId = "TMP_ID"
+            myD["identifier"] = depDataSetId
         #
         pdbxDataIo = PdbxDataIo(p_reqObj, self.__verbose, self.__lfh)
         self.__navTabGroups = pdbxDataIo.getCtgryNavConfig()
@@ -385,7 +382,7 @@ class EditorDepict:
     # ####### BEGIN -- Specific to DataTable Implementation ##################
     # NOTE: consider encapsulating DataTable functionality as separate class
 
-    def getJsonDataTable(self, p_reqObj, p_ctgryRcrdList, p_iDisplayStart, p_ctgryColList):  # pylint: disable=unused-argument
+    def getJsonDataTable(self, p_reqObj, p_ctgryRcrdList, p_iDisplayStart, p_ctgryColList):  # noqa: ARG002 pylint: disable=unused-argument
         """Generate contents of json object expected by DataTables for populating display
         table with data.
 
@@ -460,7 +457,7 @@ class EditorDepict:
         logger.debug("catDispLabel: %s", catDispLabel)
         context = str(p_reqObj.getValue("context"))
 
-        if sys.version_info[0] < 3:
+        if sys.version_info[0] < 3:  # noqa: UP036
             catDispLabel = u_unquote(catDispLabel).decode(
                 "utf8"
             )  # found the need to do this when Chrome browser being used, which for some reason does not URL decode the data as Firefox does  # noqa: E501
@@ -678,15 +675,14 @@ class EditorDepict:
                             inputTypes[idx] = "autocomplete_w_other"
                         else:
                             inputTypes[idx] = "autocomplete"
+                    elif (p_cifCtgryNm in ["entity_src_gen", "entity_src_nat"]) and ("scientific" in p_ctgryColList[idx]):
+                        inputTypes[idx] = "select_w_other"
                     else:
-                        if (p_cifCtgryNm in ["entity_src_gen", "entity_src_nat"]) and ("scientific" in p_ctgryColList[idx]):
-                            inputTypes[idx] = "select_w_other"
-                        else:
-                            inputTypes[idx] = "select"
-                            if p_cifCtgryNm + "." + p_ctgryColList[idx] in EditorConfig.itemsAllowingCifNullOption:
-                                enumOpts[idx].append("?")
-                            if p_cifCtgryNm + "." + p_ctgryColList[idx] == "pdbx_database_related.content_type":
-                                enumOpts[idx].extend(["split", "complete structure"])
+                        inputTypes[idx] = "select"
+                        if p_cifCtgryNm + "." + p_ctgryColList[idx] in EditorConfig.itemsAllowingCifNullOption:
+                            enumOpts[idx].append("?")
+                        if p_cifCtgryNm + "." + p_ctgryColList[idx] == "pdbx_database_related.content_type":
+                            enumOpts[idx].extend(["split", "complete structure"])
 
                 elif ("details" in p_ctgryColList[idx]) or ("description" in p_ctgryColList[idx]) or (p_ctgryColList[idx] == "pdbx_seq_one_letter_code"):
                     inputTypes[idx] = "textarea"
@@ -699,7 +695,7 @@ class EditorDepict:
 
     # ####### BEGIN -- Specific to DataTable Implementation ##################
 
-    def __createDataTableAaDataList(self, p_colList, p_recordList, p_iDisplayStart):  # pylint: disable=unused-argument
+    def __createDataTableAaDataList(self, p_colList, p_recordList, p_iDisplayStart):  # noqa: ARG002 pylint: disable=unused-argument
         """Generate contents of "aaData" json object expected by DataTables for populating display
         table with data.
 
@@ -729,7 +725,7 @@ class EditorDepict:
             # the record is itself a dictionary, which will consist of single key/value pair where the "key" represents true
             # row index of the cif record as it sits in persistent store and "value" is the cif record itself
 
-            trueRowIndxKey, recordValue = list(record.items())[0]
+            trueRowIndxKey, recordValue = list(record.items())[0]  # noqa: RUF015
             newRecordJsonObj["DT_RowId"] = "row_" + str(trueRowIndxKey)
             newRecordJsonObj["DT_RowClass"] = "dt_row"
             #
@@ -742,7 +738,7 @@ class EditorDepict:
 
     # ####### END -- Specific to DataTable Implementation ##################
 
-    def __getAllCategoriesInDataFile(self, p_fileSource, p_dataFile, p_bIsWorkflow):  # pylint: disable=unused-argument
+    def __getAllCategoriesInDataFile(self, p_fileSource, p_dataFile, p_bIsWorkflow):  # noqa: ARG002 pylint: disable=unused-argument
         """Returns list of categories in the first data block"""
         if self.__verbose:
             logger.info("--------------------------------------------")
@@ -756,13 +752,13 @@ class EditorDepict:
         containerNameList = myInd["__containers__"]
         dataBlockName = containerNameList[0][0]
         for objName in myInd[dataBlockName]:
-            ctgryList.append(objName)
+            ctgryList.append(objName)  # noqa: PERF402
 
         if self.__verbose:
             logger.info("+++ completed at %s", time.strftime("%Y %m %d %H:%M:%S", time.localtime()))
         return ctgryList
 
-    def __genCtgryNavBar(self, p_dataBlockName, p_fileSource, p_dataFile, p_bIsWorkflow, p_context):  # pylint: disable=unused-argument
+    def __genCtgryNavBar(self, p_dataBlockName, p_fileSource, p_dataFile, p_bIsWorkflow, p_context):  # noqa: ARG002 pylint: disable=unused-argument
         """Generate markup used to render the navigation menu bar.
 
         :Params:
@@ -832,7 +828,7 @@ class EditorDepict:
                     labels = navTabGrp["dropdown_display_labels"]
                     for _nm, ldict in labels:
                         # ldict looks like {'struct_conn': ('struct_conn', 'multi'), 'Cis-peptide': ('struct_mon_prot_cis', 'multi'), 'pcm': ('pdbx_modification_feature', 'unit')}
-                        for _vname, tupl in ldict.items():
+                        for tupl in ldict.values():
                             ctgryName = tupl[0]
                             crdnltyStr = tupl[1]
 
@@ -978,9 +974,8 @@ class EditorDepict:
         if fileSource in ["archive", "wf-archive", "wf_archive", "wf-instance", "wf_instance"]:
             # if the file source is any of the above then we are in the workflow manager environment
             return True
-        else:
-            # else we are in the standalone dev environment
-            return False
+        # else we are in the standalone dev environment
+        return False
 
     def processTemplate(self, tmpltPth, fn, parameterDict=None):
         """Read the input HTML template data file and perform the key/value substitutions in the
@@ -990,7 +985,7 @@ class EditorDepict:
             parameterDict = {}
 
         fPath = os.path.join(tmpltPth, fn)
-        with open(fPath, "r") as ifh:
+        with open(fPath) as ifh:
             sIn = ifh.read()
         return sIn % parameterDict
 
@@ -999,10 +994,8 @@ class EditorDepict:
         if content is not None:
             if len(content) <= maxlength:
                 return content
-            else:
-                return content[: maxlength + 1] + suffix
-        else:
-            return ""
+            return content[: maxlength + 1] + suffix
+        return ""
 
     def __generateDropDownMarkup(
         self,
@@ -1035,7 +1028,6 @@ class EditorDepict:
     def __getFontSize(self, p_displayLabel):
         if len(p_displayLabel) > 35:
             return ".75em"
-        elif len(p_displayLabel) > 25:
+        if len(p_displayLabel) > 25:
             return ".8em"
-        else:
-            return ".9em"
+        return ".9em"

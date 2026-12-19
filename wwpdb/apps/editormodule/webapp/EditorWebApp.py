@@ -275,9 +275,8 @@ class EditorWebAppWorker:
             rC = ResponseContent(reqObj=self.__reqObj, verbose=self.__verbose, log=self.__lfh)
             rC.setError(errMsg="Unknown operation")
             return rC
-        else:
-            mth = getattr(self, self.__appPathD[reqPath], None)
-            rC = mth()
+        mth = getattr(self, self.__appPathD[reqPath], None)
+        rC = mth()
         return rC
 
     def __doOpException(self):
@@ -530,40 +529,39 @@ Content-Disposition: attachment; filename=\"%s\"
             #     if self.__verbose:
             #         logger.info("+EditorWebAppWorker._launchOp() Tracking status set to open")
             # """
-        else:
-            if fileSource and fileSource == "rcsb_dev":
-                pass
-            elif fileSource and fileSource == "upload":
-                if not self.__isFileUpload("cifinput"):
-                    rC.setError(errMsg="No file uploaded")
-                    return rC
-                #
-                bSuccess, sFileName, sFileAbsPath = self.__uploadFile("cifinput")
+        elif fileSource and fileSource == "rcsb_dev":
+            pass
+        elif fileSource and fileSource == "upload":
+            if not self.__isFileUpload("cifinput"):
+                rC.setError(errMsg="No file uploaded")
+                return rC
+            #
+            bSuccess, sFileName, sFileAbsPath = self.__uploadFile("cifinput")
 
-                if bSuccess:
-                    self.__reqObj.setValue("datafile", sFileName)
-                    self.__reqObj.setValue("filePath", sFileAbsPath)
+            if bSuccess:
+                self.__reqObj.setValue("datafile", sFileName)
+                self.__reqObj.setValue("filePath", sFileAbsPath)
 
-                    fName = sFileName.strip()
-                    if fName.lower().startswith("rcsb"):
-                        fId = fName.lower()[:10]
-                    elif fName.lower().startswith("d_"):
-                        fId = fName[:12]
-                    else:
-                        fId = "000000"
-                        if self.__verbose:
-                            logger.info("+EditorWebApp._launchOp() using default identifier for %s", str(sFileName))
-
-                    self.__reqObj.setValue("identifier", fId)
-                    #
+                fName = sFileName.strip()
+                if fName.lower().startswith("rcsb"):
+                    fId = fName.lower()[:10]
+                elif fName.lower().startswith("d_"):
+                    fId = fName[:12]
+                else:
+                    fId = "000000"
                     if self.__verbose:
-                        logger.info("+EditorWebApp._launchOp() identifier %s", self.__reqObj.getValue("identifier"))
+                        logger.info("+EditorWebApp._launchOp() using default identifier for %s", str(sFileName))
 
-                    if self.__isFileUpload("configfile"):
-                        bSuccessCnfg, _sFileNameCnfg, sFileAbsPathCnfg = self.__uploadFile("configfile")
+                self.__reqObj.setValue("identifier", fId)
+                #
+                if self.__verbose:
+                    logger.info("+EditorWebApp._launchOp() identifier %s", self.__reqObj.getValue("identifier"))
 
-                        if bSuccessCnfg:
-                            self.__reqObj.setValue("configFilePath", sFileAbsPathCnfg)
+                if self.__isFileUpload("configfile"):
+                    bSuccessCnfg, _sFileNameCnfg, sFileAbsPathCnfg = self.__uploadFile("configfile")
+
+                    if bSuccessCnfg:
+                        self.__reqObj.setValue("configFilePath", sFileAbsPathCnfg)
 
         #
         # instantiate datastore to be used for capturing/persisting edits
@@ -704,7 +702,6 @@ Content-Disposition: attachment; filename=\"%s\"
         return rC
 
     def _checkForMandatoryItems(self):
-
         #
         if self.__verbose:
             logger.info("Starting.")
@@ -730,7 +727,6 @@ Content-Disposition: attachment; filename=\"%s\"
         return rC
 
     def _checkForDictViolations(self):
-
         #
         if self.__verbose:
             logger.info("Starting.")
@@ -1411,7 +1407,7 @@ Content-Disposition: attachment; filename=\"%s\"
     def __encodeUtf8ToCif(self, p_content):
         """Encoding unicode/utf-8 content into cif friendly ascii"""
         text = p_content.encode("ascii", "xmlcharrefreplace")
-        if sys.version_info[0] > 2:
+        if sys.version_info[0] > 2:  # noqa: UP036
             text = text.decode("ascii")
         return text
 
@@ -1523,9 +1519,8 @@ Content-Disposition: attachment; filename=\"%s\"
                     # else:
                     #     rC.setError(errMsg="+EditorWebAppWorker.__exitEditorMod() - problem saving cif file")
                     # """
-                else:
-                    if self.__verbose:
-                        logger.info("-- user aborted session for depid: %s", depId)
+                elif self.__verbose:
+                    logger.info("-- user aborted session for depid: %s", depId)
 
             except:  # noqa: E722 pylint: disable=bare-except
                 if self.__verbose:
@@ -1545,9 +1540,8 @@ Content-Disposition: attachment; filename=\"%s\"
                             logger.info("failed to save cif file to session directory %s at %s", self.__sessionPath, time.strftime("%Y %m %d %H:%M:%S", time.localtime()))
                         rC.setError(errMsg="+EditorWebAppWorker.__exitEditorMod() - problem saving cif file")
 
-                else:
-                    if self.__verbose:
-                        logger.info("user aborted session for depid: %s", depId)
+                elif self.__verbose:
+                    logger.info("user aborted session for depid: %s", depId)
 
             except:  # noqa: E722 pylint: disable=bare-except
                 if self.__verbose:
@@ -1685,12 +1679,11 @@ Content-Disposition: attachment; filename=\"%s\"
         """Generic check for the existence of request parameter "file"."""
         # Gracefully exit if no file is provide in the request object -
         fs = self.__reqObj.getRawValue(fileTag)
-        if sys.version_info[0] < 3:
-            if (fs is None) or (isinstance(fs, types.StringType)) or (isinstance(fs, types.UnicodeType)):  # pylint: disable=no-member
+        if sys.version_info[0] < 3:  # noqa: UP036
+            if (fs is None) or (isinstance(fs, types.StringType)) or (isinstance(fs, types.UnicodeType)):  # noqa: SIM101 pylint: disable=no-member
                 return False
-        else:
-            if (fs is None) or (isinstance(fs, str)) or (isinstance(fs, bytes)):
-                return False
+        elif (fs is None) or (isinstance(fs, str)) or (isinstance(fs, bytes)):  # noqa: SIM101
+            return False
         return True
 
     def __uploadFile(self, fileTag="file"):
@@ -1737,7 +1730,6 @@ Content-Disposition: attachment; filename=\"%s\"
         return True, fName, fPathAbs
 
     def __uploadFeedbackFile(self, fileTag="file"):
-
         #
         #
         if self.__verbose:
@@ -1816,9 +1808,8 @@ Content-Disposition: attachment; filename=\"%s\"
         if fileSource in ["archive", "wf-archive", "wf_archive", "wf-instance", "wf_instance"]:
             # if the file source is any of the above then we are in the workflow manager environment
             return True
-        else:
-            # else we are in the standalone dev environment
-            return False
+        # else we are in the standalone dev environment
+        return False
 
 
 class RedirectDevice:
