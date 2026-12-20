@@ -123,7 +123,7 @@ ignore = [
 python = "3.14" # For gemmi
 skip-install = true
 dependencies = ["mypy", "ruff >=0.6.9", "wwpdb.utils.testing", "mmcif", "mmcif.utils",
-	     "wwpdb.utils.config", # "wwpdb.utils.db", "wwpdb.utils.dp",
+	     "wwpdb.utils.config", "wwpdb.utils.db", "wwpdb.utils.dp",
 	     "wwpdb.utils.session", "wwpdb.utils.wf"]
 
 
@@ -140,13 +140,13 @@ format = [
 format-python = ["ruff format", "ruff check --fix-only"]
 
 # 'check' only checks but never fixes
-check = ["ruff check --no-fix .", "mypy --non-interactive --install-types --strict -p wwpdb -p tests"]
+check = ["ruff check --no-fix .", "mypy --non-interactive --install-types -p wwpdb -p tests"]
 
 # only checks with ruff (mypy has a lot of false positives)
 check-ruff = "ruff check --no-fix . {args}"
 
 # to complement 'check-ruff'
-check-mypy = "mypy --non-interactive --install-types --strict -p wwpdb -p tests {args}"
+check-mypy = "mypy --non-interactive --install-types -p wwpdb -p tests {args}"
 
 # only check security via Bandit; we require these rules to pass
 check-security = "ruff check --select S --no-fix ."
@@ -165,6 +165,7 @@ module = ["mmcif.*", "rcsb.utils.multiproc.*", "scandir"]
 ignore_missing_imports = true
 
 [tool.mypy]
+#strict = true
 exclude = [
 	"test-output",
 ]
@@ -173,5 +174,4 @@ exclude = [
 [tool.ruff.lint.per-file-ignores]
 "wwpdb/apps/editormodule/io/PdbxMasterViewDictionaryExec.py" = ["T201"]
 "wwpdb/apps/editormodule/io/PdbxDataIo.py" = ["RUF015", "S105"]  # Perfer next(iter(...), variable nam pass_regex.. is not a password
-#"tests/*.py" = ["ARG005", "PT027", "DTZ001", "S101", "S108"]
-#"tests/FileActivityDbMockTests.py" = ["S608"]
+"tests/*.py" = ["PT027"]

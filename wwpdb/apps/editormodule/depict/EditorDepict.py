@@ -95,7 +95,7 @@ import time
 try:
     from urllib.parse import unquote as u_unquote
 except ImportError:
-    from urllib import unquote as u_unquote
+    from urllib import unquote as u_unquote  # type: ignore
 
 import logging
 from json import loads

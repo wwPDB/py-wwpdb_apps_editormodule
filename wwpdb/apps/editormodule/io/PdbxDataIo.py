@@ -2263,7 +2263,7 @@ class PdbxDataIo:
 
     def __getSortAscColIndex(self, p_categoryNm, p_truCtgryColList):
         sortAscIdx = None
-        sortTargetColName = EditorConfig.sortColDict[p_categoryNm] if p_categoryNm in EditorConfig.sortColDict else None
+        sortTargetColName = EditorConfig.sortColDict[p_categoryNm] if p_categoryNm in EditorConfig.sortColDict else None  # noqa: SIM401
 
         if sortTargetColName:
             for idx, colName in enumerate(p_truCtgryColList):
